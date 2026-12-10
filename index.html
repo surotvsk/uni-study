@@ -1,0 +1,667 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="theme-color" content="#f7f1e6">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Management Study</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f7f1e6; --paper:#fffaf1; --ink:#2a2438; --muted:#6f6680; --line:#e6dccb;
+  --plan:#d9a520; --org:#3f9b57; --staff:#7aa83a; --dir:#2f5d9e; --ctrl:#7b4fa8; --all:#c2453d;
+  --good:#2f8f5b; --good-bg:#e3f4ea; --bad:#c2453d; --bad-bg:#fbe6e3;
+  --shadow:0 1px 2px rgba(42,36,56,.06),0 6px 20px rgba(42,36,56,.07);
+  --radius:16px;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    --bg:#1c1824; --paper:#262132; --ink:#f1ebdf; --muted:#a89fb8; --line:#3a3348;
+    --good:#5fc48c; --good-bg:#1f3a2c; --bad:#ef7d72; --bad-bg:#432423;
+    --shadow:0 1px 2px rgba(0,0,0,.3),0 6px 20px rgba(0,0,0,.25);
+    color-scheme:dark;
+  }
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{
+  background:var(--bg); color:var(--ink);
+  font:16px/1.55 Nunito,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  padding:env(safe-area-inset-top,0) 16px calc(32px + env(safe-area-inset-bottom,0));
+  -webkit-tap-highlight-color:transparent;
+}
+.wrap{max-width:860px;margin:0 auto}
+h1,h2,h3{font-family:Fraunces,Georgia,"Times New Roman",serif;line-height:1.2;margin:0}
+button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
+header{padding:28px 0 12px;display:flex;flex-wrap:wrap;gap:16px;align-items:flex-end;justify-content:space-between}
+header h1{font-size:clamp(1.7rem,5vw,2.4rem)}
+header p{margin:4px 0 0;color:var(--muted)}
+.stats{display:flex;gap:10px;flex-wrap:wrap}
+.stat{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:8px 14px;min-width:110px}
+.stat b{display:block;font-size:1.25rem;font-variant-numeric:tabular-nums}
+.stat span{font-size:.8rem;color:var(--muted)}
+
+nav.tabs{position:sticky;top:env(safe-area-inset-top,0);z-index:5;background:var(--bg);padding:10px 0;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}
+nav.tabs::-webkit-scrollbar{display:none}
+.tab{border:1px solid var(--line);background:var(--paper);border-radius:999px;padding:9px 16px;font-weight:700;white-space:nowrap}
+.tab[aria-selected=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 16px}
+.chip{border:1.5px solid var(--line);background:transparent;border-radius:999px;padding:5px 12px;font-size:.9rem;font-weight:700;color:var(--muted)}
+.chip[aria-pressed=true]{border-color:var(--c);color:var(--ink);background:color-mix(in srgb,var(--c) 16%,transparent)}
+
+.card{background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:20px}
+.muted{color:var(--muted)}
+.btn{border:none;border-radius:12px;padding:11px 18px;font-weight:800;background:var(--ink);color:var(--bg)}
+.btn.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
+.btn.good{background:var(--good);color:#fff}
+.btn.bad{background:var(--bad);color:#fff}
+.btn:disabled{opacity:.4;cursor:default}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.spacer{flex:1}
+.tag{display:inline-block;font-size:.75rem;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:var(--c);}
+
+/* Notes */
+.notes section{margin-bottom:18px;border-left:6px solid var(--c)}
+.notes h2{font-size:1.5rem;margin-bottom:6px}
+.notes h3{font-size:1.1rem;margin:16px 0 6px}
+.notes .def{font-size:1.05rem;background:color-mix(in srgb,var(--c) 10%,transparent);border-radius:10px;padding:10px 14px;margin:8px 0}
+.notes ol,.notes ul{padding-left:1.3em;margin:6px 0}
+.notes li{margin:5px 0}
+.notes li b{color:var(--ink)}
+.wheel{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-top:10px}
+.wheel div{border-radius:12px;padding:12px;color:#fff;font-weight:800;background:var(--c)}
+.wheel small{display:block;font-weight:600;opacity:.92;font-size:.82rem;line-height:1.35;margin-top:4px}
+
+/* Flashcards */
+.flash{perspective:1200px;height:min(60vh,380px);margin-bottom:14px}
+.flash-inner{position:relative;width:100%;height:100%;transition:transform .5s cubic-bezier(.2,.7,.2,1);transform-style:preserve-3d;cursor:pointer}
+.flash.flipped .flash-inner{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;display:flex;flex-direction:column;padding:24px;overflow:auto;border-top:6px solid var(--c)}
+.face.back{transform:rotateY(180deg)}
+.face .q{font-family:Fraunces,Georgia,serif;font-size:clamp(1.3rem,4.4vw,1.9rem);margin:auto 0;text-align:center}
+.face .a{margin:auto 0;font-size:1.05rem}
+.face .a ol,.face .a ul{padding-left:1.3em;margin:0}
+.face .hint{text-align:center;font-size:.85rem;color:var(--muted)}
+.bar{height:8px;background:var(--line);border-radius:99px;overflow:hidden;margin:10px 0 14px}
+.bar i{display:block;height:100%;background:var(--good);width:0;transition:width .3s}
+
+/* Quiz */
+.opts{display:grid;gap:10px;margin:16px 0}
+.opt{text-align:left;border:1.5px solid var(--line);background:var(--paper);border-radius:12px;padding:12px 14px;font-weight:600}
+.opt:hover:not(:disabled){border-color:var(--ink)}
+.opt.right{border-color:var(--good);background:var(--good-bg)}
+.opt.wrong{border-color:var(--bad);background:var(--bad-bg)}
+.opt:disabled{cursor:default}
+.explain{border-radius:12px;padding:12px 14px;margin-bottom:14px}
+.explain.right{background:var(--good-bg)} .explain.wrong{background:var(--bad-bg)}
+.qtext{font-size:1.25rem;font-family:Fraunces,Georgia,serif;margin-top:6px}
+.big{font-size:3rem;font-family:Fraunces,Georgia,serif;font-weight:700}
+.review li{margin-bottom:10px}
+
+/* Order */
+.slots{display:grid;gap:8px;margin:14px 0}
+.slot{display:flex;gap:10px;align-items:center;min-height:50px;border:2px dashed var(--line);border-radius:12px;padding:8px 12px;background:transparent;text-align:left}
+.slot .n{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--line);font-weight:800;font-size:.9rem}
+.slot.filled{border-style:solid;background:var(--paper)}
+.slot.right{border-color:var(--good);background:var(--good-bg)}
+.slot.wrong{border-color:var(--bad);background:var(--bad-bg)}
+.pool{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 16px}
+.piece{border:1.5px solid var(--ink);background:var(--paper);border-radius:10px;padding:9px 12px;font-weight:700;text-align:left}
+.piece:hover{background:color-mix(in srgb,var(--ink) 8%,var(--paper))}
+
+/* Match */
+.match{display:grid;grid-template-columns:1fr 1.4fr;gap:10px;margin-top:14px}
+.mcol{display:grid;gap:8px;align-content:start}
+.mitem{border:1.5px solid var(--line);background:var(--paper);border-radius:12px;padding:10px 12px;text-align:left;font-weight:600;font-size:.95rem;transition:opacity .3s,transform .15s}
+.mitem.term{font-weight:800}
+.mitem.sel{border-color:var(--ink);box-shadow:0 0 0 3px color-mix(in srgb,var(--ink) 18%,transparent)}
+.mitem.done{border-color:var(--good);background:var(--good-bg);opacity:.55;cursor:default}
+.mitem.shake{animation:shake .35s;border-color:var(--bad)}
+@keyframes shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+@media (max-width:520px){.match{grid-template-columns:1fr}}
+
+.pick{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;margin:12px 0}
+.pick button{text-align:left;border:1.5px solid var(--line);background:var(--paper);border-radius:14px;padding:14px;font-weight:800}
+.pick button small{display:block;color:var(--muted);font-weight:600}
+.pick button .ok{color:var(--good)}
+@media (max-width:560px){
+  header{padding:16px 0 4px;gap:10px}
+  header p{display:none}
+  .stats{gap:6px}
+  .stat{padding:4px 10px;min-width:0;display:flex;gap:6px;align-items:baseline}
+  .stat b{font-size:1rem}
+  .flash{height:min(42vh,340px)}
+  .face{padding:18px}
+  .card{padding:16px}
+}
+footer{text-align:center;color:var(--muted);font-size:.85rem;margin-top:32px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>Functions of Management</h1>
+      <p>Read, flip, quiz, sort and match until it sticks.</p>
+    </div>
+    <div class="stats">
+      <div class="stat"><b id="sCards">0/0</b><span>cards known</span></div>
+      <div class="stat"><b id="sQuiz">–</b><span>best quiz</span></div>
+    </div>
+  </header>
+
+  <nav class="tabs" role="tablist">
+    <button class="tab" data-view="notes">📖 Notes</button>
+    <button class="tab" data-view="cards">🃏 Flashcards</button>
+    <button class="tab" data-view="quiz">✅ Quiz</button>
+    <button class="tab" data-view="order">🔢 Put in order</button>
+    <button class="tab" data-view="match">🔗 Match</button>
+  </nav>
+
+  <main id="view"></main>
+  <footer>Made for you, good luck on the exam ♥</footer>
+</div>
+
+<script>
+/* ---------------- CONTENT (from "Functions of management.pptx") ---------------- */
+const TOPICS = {
+  planning:   {name:"Planning",   color:"var(--plan)"},
+  organizing: {name:"Organizing", color:"var(--org)"},
+  staffing:   {name:"Staffing",   color:"var(--staff)"},
+  directing:  {name:"Directing",  color:"var(--dir)"},
+  controlling:{name:"Controlling",color:"var(--ctrl)"},
+};
+
+const NOTES = {
+  planning: `
+    <div class="def"><b>Planning</b> is the process of setting goals and creating steps you can follow to achieve those goals.</div>
+    <h3>5 steps of management planning</h3>
+    <ol>
+      <li><b>Analysis of the current situation.</b> Study the internal and external factors that affect performance: available resources, capabilities, constraints, market trends and environmental challenges. This shows the strengths, weaknesses, opportunities and threats (SWOT).</li>
+      <li><b>Setting vision and goals.</b> Set a clear vision and goals for the business. The vision must be a <i>future</i> vision.</li>
+      <li><b>Learn about available alternatives.</b> Analyze the ways to reach the goals, such as changing processes, expanding into new markets, improving technology or developing new products. Evaluate each one.</li>
+      <li><b>Choosing the optimal alternative.</b> Decide based on benefits, costs, risks and the ability to implement. The chosen option must reach the goals in the best possible way.</li>
+      <li><b>Implementation and follow-up.</b> Assign the plan to the right people and carry it out by the set dates. Build a system that monitors progress, compares results with the goals and corrects any deviations.</li>
+    </ol>
+    <h3>4 types of plans</h3>
+    <ul>
+      <li><b>Operational:</b> deals only with current activities, the day-to-day running of the company. These are <i>single-use</i> plans (for events that happen once) or <i>ongoing</i> plans.</li>
+      <li><b>Strategic:</b> a high-level overview of the entire business. It is the foundation of the organization and dictates long-term decisions, covering anywhere from the next <b>2 to 10 years</b>.</li>
+      <li><b>Tactical:</b> supports strategic planning. These are the tactics the organization will use to achieve the strategic plan.</li>
+      <li><b>Contingency:</b> made when something unexpected happens or something needs to change.</li>
+    </ul>`,
+  organizing: `
+    <div class="def"><b>Organizing</b> involves deciding the ways and means with which the plans can be implemented.</div>
+    <h3>5 characteristics of organizing</h3>
+    <ul><li>Division of labor</li><li>Coordination</li><li>Objectives</li><li>Authority–responsibility structure</li><li>Communication</li></ul>
+    <h3>Process of organizing (6 steps)</h3>
+    <ol>
+      <li><b>Identification and division of work:</b> identify the work and divide it into manageable activities according to the plans. This avoids redundancy and encourages sharing of work.</li>
+      <li><b>Departmentalization:</b> group activities of a similar nature together. This supports specialization and forms the basis for departments.</li>
+      <li><b>Assignment of the task:</b> place employees in departments under a <i>departmental manager</i> and give them jobs that fit their skills, qualifications and competencies (right person, right job).</li>
+      <li><b>Establishment of organizational hierarchy:</b> make clear whom each employee reports to and who can give them orders. This creates the hierarchical structure.</li>
+      <li><b>Provision of resources to the members:</b> arrange money, materials, supplies, machines and other resources for day-to-day operations.</li>
+      <li><b>Coordination of efforts and scheduling of activities:</b> coordinate efforts and schedule activities in a logical, systematic way so that the common objectives are achieved.</li>
+    </ol>`,
+  staffing: `
+    <div class="def"><b>Staffing</b> is a managerial function that involves obtaining, utilizing and retaining qualified and competent personnel to fill all positions of an organization.</div>
+    <h3>Importance of staffing</h3>
+    <ul>
+      <li>Finds an efficient and effective workforce to fill the different posts.</li>
+      <li>Improves performance and productivity by putting the <b>right person in the right job</b>.</li>
+      <li>Identifies the organization's <b>future</b> staffing requirements.</li>
+      <li>Ensures continuous survival and growth through <b>succession planning</b> for executives.</li>
+      <li>Develops personnel to take up top managerial positions.</li>
+      <li>Ensures training and development of employees.</li>
+      <li>Helps make the optimum use of human resources.</li>
+      <li>Increases <b>employee morale and job satisfaction</b>.</li>
+      <li>Helps top management work out manpower needs that come from promotion, transfer, employee turnover, retirement and similar changes.</li>
+    </ul>`,
+  directing: `
+    <div class="def"><b>Directing</b> (leading) is an action-oriented function of management. The superior communicates with subordinates, tells them what to do and how to do it, leads them, and motivates them to give their best.</div>
+    <h3>5 characteristics of directing</h3>
+    <ol>
+      <li><b>Action oriented:</b> it leads to the actual working or execution of tasks. Direction leads to action.</li>
+      <li><b>All-pervasive:</b> it takes place at all levels of management.</li>
+      <li><b>Continuous process:</b> it continues throughout the life of the organization.</li>
+      <li><b>Flows from top to bottom:</b> it starts at the top level and moves down to the lowest level, following the hierarchy.</li>
+      <li><b>Human factor:</b> employees differ in nature, qualifications, abilities and efficiency, so the manager gives the right instructions and handles each person in a suitable way.</li>
+    </ol>`,
+  controlling: `
+    <div class="def"><b>Controlling</b> is a primary goal-oriented function. It compares actual performance with the company's set standards to make sure activities follow the plans, and takes corrective action if they don't.</div>
+    <h3>Process of controlling (4 steps + feedback)</h3>
+    <ol>
+      <li><b>Establishing standards:</b> set the targets that must be met to reach organizational goals. Standards are the criteria of performance.
+        <ul><li><i>Quantitative</i> standards are expressed in terms of money.</li><li><i>Qualitative</i> standards include intangible items.</li></ul></li>
+      <li><b>Measurement of actual performance:</b> measure the employee's actual performance against the target. The higher the level of management, the harder this is to measure.</li>
+      <li><b>Comparison of actual performance with the standard:</b> find how far actual performance differs from the standard.</li>
+      <li><b>Taking corrective action:</b> the manager corrects any defects in actual performance.</li>
+    </ol>
+    <p class="muted">Feedback from each step goes back to the beginning of the process.</p>
+    <h3>3 types of control</h3>
+    <ul>
+      <li><b>Feedback control:</b> collect information about a <i>finished</i> task, assess it and improve the same type of task in the future.</li>
+      <li><b>Concurrent control:</b> also called <i>real-time</i> control. It spots a problem and acts on it before any loss happens. Example: a <b>control chart</b>.</li>
+      <li><b>Predictive / feedforward control:</b> foresees a problem <i>before</i> it happens, so action can be taken in advance.</li>
+    </ul>`,
+};
+
+const CARDS = [
+  ["planning","What are the 5 functions of management?","<ol><li>Planning</li><li>Organizing</li><li>Staffing</li><li>Leading / Directing</li><li>Controlling</li></ol>"],
+  ["planning","Define planning.","The process of setting goals and creating steps you can follow to achieve those goals."],
+  ["planning","What are the 5 steps of management planning?","<ol><li>Analysis of the current situation</li><li>Setting vision and goals</li><li>Learn about available alternatives</li><li>Choosing the optimal alternative</li><li>Implementation and follow-up</li></ol>"],
+  ["planning","Planning step 1: analysis of the current situation. What does it involve?","Studying internal and external factors (resources, capabilities, constraints, market trends, environmental challenges) to find <b>strengths, weaknesses, opportunities and threats</b>."],
+  ["planning","Planning step 2: setting vision and goals. What must the vision be?","A clear <b>future</b> vision, with clear goals for the business."],
+  ["planning","Planning step 3: give examples of alternatives.","Changes in processes, market expansion, technology improvement, new product development."],
+  ["planning","Planning step 4: what does choosing the optimal alternative depend on?","Benefits, costs, risks and the ability to implement."],
+  ["planning","Planning step 5: implementation and follow-up. What happens?","Assign the plan to the right people, implement by the set dates, monitor progress against the goals and correct any deviations."],
+  ["planning","Name the 4 types of plans.","Operational, Strategic, Tactical, Contingency."],
+  ["planning","Operational planning","Deals <b>only with current activities</b>, the day-to-day running of the company. Can be single-use or ongoing plans."],
+  ["planning","What is a single-use plan?","A plan created for an event or activity that happens only once."],
+  ["planning","Strategic planning","A high-level overview of the entire business. It is the foundation of the organization and dictates long-term decisions over <b>2 to 10 years</b>."],
+  ["planning","Tactical planning","<b>Supports strategic planning</b>: the tactics used to achieve what's in the strategic plan."],
+  ["planning","Contingency planning","Made when something <b>unexpected</b> happens or when something needs to be changed."],
+  ["organizing","Define organizing.","Deciding the <b>ways and means</b> with which the plans can be implemented."],
+  ["organizing","5 characteristics of organizing?","Division of labor, Coordination, Objectives, Authority–responsibility structure, Communication."],
+  ["organizing","The 6 steps of the organizing process?","<ol><li>Identification and division of work</li><li>Departmentalization</li><li>Assignment of the task</li><li>Establishment of organizational hierarchy</li><li>Provision of resources to members</li><li>Coordination of efforts and scheduling of activities</li></ol>"],
+  ["organizing","Identification and division of work","Identify the work and divide it into manageable activities according to the plans. This avoids redundancy and encourages sharing of work."],
+  ["organizing","Departmentalization","Grouping activities of a <b>similar nature</b> together. It supports specialization and is the basis for creating departments."],
+  ["organizing","Assignment of the task","Employees are placed in departments under a <b>departmental manager</b> and given jobs matching their skills, qualifications and competencies (right person, right job)."],
+  ["organizing","Establishment of organizational hierarchy","Make clear whom employees <b>report to</b> and who can give them orders, which creates the hierarchical structure."],
+  ["organizing","Provision of resources to the members","Arranging <b>money, materials, supplies, machines</b>, etc. for day-to-day operations."],
+  ["organizing","Coordination of efforts and scheduling of activities","The final step: coordinate efforts and schedule activities logically and systematically to achieve the common objectives."],
+  ["staffing","Define staffing.","Obtaining, utilizing and retaining qualified and competent personnel to fill all positions of an organization."],
+  ["staffing","Give 4 reasons staffing is important.","Any 4: finds an effective workforce; right person in the right job (productivity); identifies future staffing needs; succession planning (survival and growth); develops future top managers; training and development; optimum use of human resources; higher morale and job satisfaction."],
+  ["staffing","How does staffing ensure the continuous survival and growth of the organization?","Through <b>succession planning</b> for executives."],
+  ["staffing","Staffing helps top management work out manpower needs caused by…?","Promotion, transfer, employee turnover, retirement, etc."],
+  ["directing","Define directing (leading).","An action-oriented function in which the superior communicates with subordinates, leads them on what to do and how to do it, and motivates them to give their best."],
+  ["directing","5 characteristics of directing?","Action oriented, All-pervasive, Continuous process, Flows from top to bottom, Human factor."],
+  ["directing","Directing is 'action oriented'. What does that mean?","It leads to the actual working or execution of tasks. Direction leads to action."],
+  ["directing","Directing is 'all-pervasive'. What does that mean?","It takes place at <b>all levels</b> of management."],
+  ["directing","Why is directing a continuous process?","It continues throughout the <b>whole life</b> of the organization."],
+  ["directing","Which way does direction flow?","From <b>top to bottom</b>, following the hierarchy."],
+  ["directing","The 'human factor' in directing?","Employees differ in nature, qualifications, abilities and efficiency, so the manager must instruct and handle each one in a suitable way."],
+  ["controlling","Define controlling.","A goal-oriented function that compares actual performance with set standards and takes corrective action if activities don't follow the plans."],
+  ["controlling","The 4 steps of the controlling process?","<ol><li>Establishing standards</li><li>Measurement of actual performance</li><li>Comparison of actual performance with the standard</li><li>Taking corrective action</li></ol>Feedback from each step goes back to the start."],
+  ["controlling","Quantitative vs. qualitative standards","<b>Quantitative</b> standards are expressed in terms of money. <b>Qualitative</b> standards include intangible items."],
+  ["controlling","Measurement of actual performance: what gets harder?","As the level of management increases, performance becomes <b>more difficult</b> to measure."],
+  ["controlling","Who initiates corrective action?","The <b>manager</b>, who corrects defects in actual performance."],
+  ["controlling","Name the 3 types of control.","Feedback, Concurrent (real-time), Predictive / feedforward."],
+  ["controlling","Feedback control","Collect information about a <b>finished</b> task, assess it and improve the same type of task in the future."],
+  ["controlling","Concurrent control","<b>Real-time</b> control. It catches a problem and acts before any loss happens. Example: a <b>control chart</b>."],
+  ["controlling","Predictive / feedforward control","Foresees a problem <b>before it occurs</b>, so action can be taken in advance."],
+];
+
+// [topic, question, correct, [wrong...], explanation]
+const QUIZ = [
+  ["planning","Which of these is NOT one of the five functions of management in the presentation?","Marketing",["Staffing","Controlling","Organizing"],"The five are Planning, Organizing, Staffing, Directing and Controlling."],
+  ["planning","Planning is best defined as…","Setting goals and creating steps to achieve them",["Comparing actual performance with standards","Obtaining and retaining qualified personnel","Grouping similar activities into departments"],"That is the exact definition of planning from the slides."],
+  ["planning","What is the FIRST step of management planning?","Analysis of the current situation",["Setting vision and goals","Choosing the optimal alternative","Implementation and follow-up"],"Planning always starts by analyzing where the organization is now."],
+  ["planning","Analyzing the current situation helps identify the organization's…","Strengths, weaknesses, opportunities and threats",["Departmental managers","Control charts","Single-use plans"],"That's a SWOT analysis of internal and external factors."],
+  ["planning","In the 'Setting vision and goals' step, the vision must be…","A future vision",["A summary of past results","A list of daily tasks","The same as the budget"],"The slides say the vision must be a future vision."],
+  ["planning","Which of these is an 'available alternative' in planning?","New product development",["Measuring actual performance","Departmentalization","Succession planning"],"Alternatives include process changes, market expansion, technology improvement and new product development."],
+  ["planning","Choosing the optimal alternative depends on…","Benefits, costs, risks and the ability to implement",["Only the cheapest option","The opinion of the newest employee","Which department is biggest"],"All four factors are weighed when choosing."],
+  ["planning","What is the LAST step of management planning?","Implementation and follow-up",["Choosing the optimal alternative","Learn about available alternatives","Analysis of the current situation"],"After choosing, the plan is carried out and monitored, and deviations are corrected."],
+  ["planning","Which type of plan deals only with current, day-to-day activities?","Operational",["Strategic","Tactical","Contingency"],"Operational plans describe the day-to-day running of the company."],
+  ["planning","Single-use plans are created for…","Events and activities that happen only once",["Every day of the year","Long-term 10-year strategy","Unexpected emergencies only"],"Single-use plans are one kind of operational plan."],
+  ["planning","What is the typical scope of strategic planning?","From 2 to 10 years",["One day","One week","Exactly one month"],"Strategic planning drives long-term decisions over 2 to 10 years."],
+  ["planning","Which type of planning SUPPORTS strategic planning with concrete tactics?","Tactical",["Operational","Contingency","Feedforward"],"Tactical plans contain the tactics used to achieve the strategic plan."],
+  ["planning","A plan made because something unexpected happened is a…","Contingency plan",["Strategic plan","Tactical plan","Single-use plan"],"Contingency plans handle the unexpected or something that needs to change."],
+  ["planning","Which planning gives a high-level overview of the entire business?","Strategic",["Operational","Tactical","Contingency"],"Strategic planning is the foundation of the organization."],
+  ["organizing","Organizing involves…","Deciding the ways and means with which plans can be implemented",["Setting goals for the future","Motivating subordinates","Comparing results with standards"],"Organizing works out HOW the plans will be carried out."],
+  ["organizing","Which is NOT a characteristic of organizing on the slide?","Feedforward control",["Division of labor","Coordination","Communication"],"The five are Division of labor, Coordination, Objectives, Authority–responsibility structure and Communication."],
+  ["organizing","What is the FIRST step of the organizing process?","Identification and division of work",["Departmentalization","Assignment of the task","Provision of resources"],"Organizing begins by identifying the work and dividing it up."],
+  ["organizing","Grouping activities of a similar nature together is called…","Departmentalization",["Delegation","Staffing","Concurrent control"],"Departmentalization forms the basis for creating departments."],
+  ["organizing","Departmentalization facilitates…","Specialization",["Redundancy","Contingency planning","Feedback control"],"Grouping similar work lets people specialize."],
+  ["organizing","After departments are formed, employees are placed under a…","Departmental manager",["Board of directors","Control chart","Strategic planner"],"This happens in 'Assignment of the task'."],
+  ["organizing","'The right person has to be placed at the right job' belongs to which organizing step?","Assignment of the task",["Departmentalization","Establishment of hierarchy","Coordination of efforts"],"Jobs are matched to skills, qualifications and competencies."],
+  ["organizing","Which step makes clear who reports to whom and who gives orders?","Establishment of organizational hierarchy",["Provision of resources","Identification of work","Departmentalization"],"Clear work relationships create the hierarchical structure."],
+  ["organizing","Arranging money, materials, supplies and machines is…","Provision of resources to the members",["Departmentalization","Measurement of performance","Directing"],"These resources are needed for day-to-day operations."],
+  ["organizing","What is the FINAL step of the organizing process?","Coordination of efforts and scheduling of activities",["Assignment of the task","Establishment of hierarchy","Identification of work"],"Coordination and scheduling make sure the common objectives are achieved."],
+  ["staffing","Staffing involves…","Obtaining, utilizing and retaining qualified personnel",["Grouping similar activities","Foreseeing problems before they occur","Setting a future vision"],"Staffing is about filling all positions with competent people."],
+  ["staffing","Staffing ensures continuous survival and growth of the organization through…","Succession planning for executives",["Control charts","Departmentalization","Contingency plans"],"Succession planning prepares the people who will take over key positions."],
+  ["staffing","Staffing increases employee…","Morale and job satisfaction",["Turnover","Redundancy","Costs only"],"The slides say staffing increases employee morale and job satisfaction."],
+  ["staffing","Staffing helps top management work out manpower needs caused by…","Promotion, transfer, turnover and retirement",["Control charts","Market trends only","Single-use plans"],"These changes all create staffing needs."],
+  ["staffing","How does staffing improve performance and productivity?","By appointing the right person to the right job",["By lowering wages","By removing managers","By skipping training"],"Matching people to jobs raises productivity."],
+  ["directing","Directing is described as a(n)…","Action-oriented function",["Goal-setting function","Resource-buying function","Purely financial function"],"Direction leads to action: actual execution of tasks."],
+  ["directing","'Directing is all-pervasive' means it…","Takes place at all levels of management",["Happens only at the top","Happens once a year","Is only for new employees"],"Every manager at every level directs."],
+  ["directing","In what direction does direction flow?","From top to bottom",["From bottom to top","Sideways only","Randomly"],"It follows the defined hierarchy from the top level down."],
+  ["directing","Why is directing called a continuous process?","It continues throughout the life of the organization",["It happens only during crises","It stops after planning","It is done once per project"],"Directing never stops while the organization exists."],
+  ["directing","The 'human factor' in directing means…","Employees differ, so each must be handled in a suitable way",["Machines replace managers","Only one employee is directed","Humans set quantitative standards"],"People differ in nature, qualifications, abilities and efficiency."],
+  ["controlling","Controlling is the process of…","Comparing actual performance with set standards and correcting deviations",["Setting goals and steps","Hiring new employees","Grouping similar activities"],"Controlling is the goal-oriented check on the plans."],
+  ["controlling","What is the FIRST step of the controlling process?","Establishing standards",["Taking corrective action","Measuring actual performance","Comparing performance"],"You need a target before you can measure against it."],
+  ["controlling","According to the slides, quantitative standards are expressed in terms of…","Money",["Feelings","Intangible items","Opinions"],"Quantitative = money; qualitative = intangible items."],
+  ["controlling","Qualitative standards include…","Intangible items",["Only money","Machines","Control charts"],"Qualitative standards cover intangible things."],
+  ["controlling","As the level of management increases, measuring performance becomes…","More difficult",["Easier","Unnecessary","Automatic"],"Higher-level work is harder to measure."],
+  ["controlling","Who initiates the corrective action?","The manager",["The customer","The competitor","Nobody, it happens automatically"],"The manager corrects defects in actual performance."],
+  ["controlling","Which control collects information about a FINISHED task to improve future tasks?","Feedback control",["Concurrent control","Feedforward control","Contingency control"],"Feedback control looks back at completed work."],
+  ["controlling","Which control is also called real-time control?","Concurrent control",["Feedback control","Predictive control","Strategic control"],"Concurrent control acts while work is happening, before loss is incurred."],
+  ["controlling","Which control foresees a problem BEFORE it occurs?","Predictive / feedforward control",["Feedback control","Concurrent control","Operational control"],"Feedforward control acts in advance."],
+  ["controlling","A control chart is an example of…","Concurrent control",["Feedback control","Feedforward control","Departmentalization"],"The slides give the control chart as the example of concurrent control."],
+];
+
+const ORDERS = [
+  {id:"functions",topic:"planning",title:"The 5 functions of management",items:["Planning","Organizing","Staffing","Leading / Directing","Controlling"]},
+  {id:"plansteps",topic:"planning",title:"Steps of management planning",items:["Analysis of the current situation","Setting vision and goals","Learn about available alternatives","Choosing the optimal alternative","Implementation and follow-up"]},
+  {id:"orgsteps",topic:"organizing",title:"Process of organizing",items:["Identification and division of work","Departmentalization","Assignment of the task","Establishment of organizational hierarchy","Provision of resources to members","Coordination of efforts and scheduling of activities"]},
+  {id:"ctrlsteps",topic:"controlling",title:"Process of controlling",items:["Establishing standards","Measurement of actual performance","Comparison of actual performance with the standard","Taking corrective action"]},
+];
+
+const MATCHES = [
+  {id:"functions",topic:"planning",title:"Functions → definitions",pairs:[
+    ["Planning","Setting goals and creating steps to achieve them"],
+    ["Organizing","Deciding the ways and means to implement the plans"],
+    ["Staffing","Obtaining, utilizing and retaining competent personnel"],
+    ["Directing","Communicating, leading and motivating subordinates"],
+    ["Controlling","Comparing actual performance with standards and correcting"]]},
+  {id:"plans",topic:"planning",title:"4 types of plans",pairs:[
+    ["Operational","Day-to-day running; only current activities"],
+    ["Strategic","High-level overview of the whole business, 2–10 years"],
+    ["Tactical","Supports the strategic plan with tactics"],
+    ["Contingency","When something unexpected happens or must change"]]},
+  {id:"orgproc",topic:"organizing",title:"Organizing process steps",pairs:[
+    ["Division of work","Classify the work into manageable activities"],
+    ["Departmentalization","Group activities of similar nature together"],
+    ["Assignment of task","Right person in the right job under a departmental manager"],
+    ["Hierarchy","Who reports to whom and who gives orders"],
+    ["Provision of resources","Money, materials, supplies, machines"],
+    ["Coordination & scheduling","Logical, systematic scheduling to reach common objectives"]]},
+  {id:"dirchar",topic:"directing",title:"Characteristics of directing",pairs:[
+    ["Action oriented","Leads to actual execution of tasks"],
+    ["All-pervasive","Takes place at all levels of management"],
+    ["Continuous process","Continues throughout the life of the organization"],
+    ["Top to bottom","Starts at the top and moves down the hierarchy"],
+    ["Human factor","Employees differ, so each is handled suitably"]]},
+  {id:"control",topic:"controlling",title:"Types of control and standards",pairs:[
+    ["Feedback control","Assess a finished task to improve future ones"],
+    ["Concurrent control","Real-time; e.g. a control chart"],
+    ["Feedforward control","Foresee problems before they occur"],
+    ["Quantitative standard","Expressed in terms of money"],
+    ["Qualitative standard","Intangible items"]]},
+];
+
+/* ---------------- STATE ---------------- */
+const KEY="mgmt-study-v1";
+let S = {known:{}, quizBest:null, orderDone:{}, matchBest:{}, tab:"notes", topic:"all"};
+try{ const s=JSON.parse(localStorage.getItem(KEY)); if(s) S=Object.assign(S,s); }catch(e){}
+function save(){ try{ localStorage.setItem(KEY,JSON.stringify(S)); }catch(e){} updateStats(); }
+function updateStats(){
+  const k=CARDS.filter((c,i)=>S.known[i]).length;
+  document.getElementById("sCards").textContent=k+"/"+CARDS.length;
+  document.getElementById("sQuiz").textContent=S.quizBest==null?"–":S.quizBest+"%";
+}
+
+/* ---------------- HELPERS ---------------- */
+const $v=document.getElementById("view");
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const esc=s=>s.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const col=t=>TOPICS[t]?TOPICS[t].color:"var(--all)";
+function chips(onChange){
+  const wrap=document.createElement("div"); wrap.className="chips";
+  const all=[["all","All topics"],...Object.entries(TOPICS).map(([k,v])=>[k,v.name])];
+  all.forEach(([k,n])=>{
+    const b=document.createElement("button"); b.className="chip"; b.textContent=n;
+    b.style.setProperty("--c",col(k)); b.setAttribute("aria-pressed",S.topic===k);
+    b.onclick=()=>{S.topic=k;save();onChange()};
+    wrap.appendChild(b);
+  });
+  return wrap;
+}
+const byTopic=(arr)=>S.topic==="all"?arr:arr.filter(x=>x[0]===S.topic);
+
+/* ---------------- NOTES ---------------- */
+function renderNotes(){
+  $v.innerHTML="";
+  $v.appendChild(chips(renderNotes));
+  const box=document.createElement("div"); box.className="notes";
+  if(S.topic==="all"){
+    const o=document.createElement("section"); o.className="card"; o.style.setProperty("--c","var(--all)");
+    o.innerHTML=`<h2>The big picture</h2><p class="muted">Management has five functions that work as a cycle.</p><div class="wheel">`+
+      Object.entries(TOPICS).map(([k,t])=>`<div style="--c:${t.color}">${t.name}<small>${{
+        planning:"Set goals and the steps to reach them",organizing:"Decide the ways and means to carry out plans",
+        staffing:"Get, use and keep competent people",directing:"Lead, communicate and motivate",controlling:"Compare with standards and correct"}[k]}</small></div>`).join("")+`</div>`;
+    box.appendChild(o);
+  }
+  Object.entries(TOPICS).forEach(([k,t])=>{
+    if(S.topic!=="all"&&S.topic!==k) return;
+    const s=document.createElement("section"); s.className="card"; s.style.setProperty("--c",t.color);
+    s.innerHTML=`<h2>${t.name}</h2>`+NOTES[k];
+    box.appendChild(s);
+  });
+  $v.appendChild(box);
+}
+
+/* ---------------- FLASHCARDS ---------------- */
+let fc={deck:[],i:0,onlyLearning:false};
+function buildDeck(){
+  let idx=CARDS.map((c,i)=>i).filter(i=>S.topic==="all"||CARDS[i][0]===S.topic);
+  if(fc.onlyLearning) idx=idx.filter(i=>!S.known[i]);
+  fc.deck=idx; fc.i=0;
+}
+function renderCards(rebuild=true){
+  if(rebuild) buildDeck();
+  $v.innerHTML="";
+  $v.appendChild(chips(()=>renderCards()));
+  const all=CARDS.filter(c=>S.topic==="all"||c[0]===S.topic).length;
+  const known=CARDS.filter((c,i)=>(S.topic==="all"||c[0]===S.topic)&&S.known[i]).length;
+  const top=document.createElement("div");
+  top.innerHTML=`<div class="row"><span><b>${known}</b> of ${all} known</span><span class="spacer"></span>
+    <label class="row" style="gap:6px;font-weight:700"><input type="checkbox" id="onlyL" ${fc.onlyLearning?"checked":""}> Only cards I'm still learning</label></div>
+    <div class="bar"><i style="width:${all?known/all*100:0}%"></i></div>`;
+  $v.appendChild(top);
+  top.querySelector("#onlyL").onchange=e=>{fc.onlyLearning=e.target.checked;renderCards()};
+
+  if(!fc.deck.length){
+    const d=document.createElement("div"); d.className="card"; d.style.textAlign="center";
+    d.innerHTML=`<div class="big">🎉</div><h2>You know every card here!</h2><p class="muted">Untick the filter to review them all, or reset your progress.</p>
+      <button class="btn ghost" id="resetK">Reset card progress</button>`;
+    $v.appendChild(d);
+    d.querySelector("#resetK").onclick=()=>{CARDS.forEach((c,i)=>{if(S.topic==="all"||c[0]===S.topic)delete S.known[i]});save();renderCards()};
+    return;
+  }
+  const ci=fc.deck[fc.i], c=CARDS[ci];
+  const f=document.createElement("div"); f.className="flash"; f.style.setProperty("--c",col(c[0]));
+  f.innerHTML=`<div class="flash-inner">
+     <div class="face card front"><span class="tag">${TOPICS[c[0]].name}${S.known[ci]?" · ✓ known":""}</span><div class="q">${c[1]}</div><div class="hint">Tap to flip</div></div>
+     <div class="face card back"><span class="tag">Answer</span><div class="a">${c[2]}</div><div class="hint">Tap to flip back</div></div></div>`;
+  f.onclick=()=>f.classList.toggle("flipped");
+  let x0=null;
+  f.addEventListener("touchstart",e=>{x0=e.touches[0].clientX},{passive:true});
+  f.addEventListener("touchend",e=>{if(x0==null)return;const dx=e.changedTouches[0].clientX-x0;x0=null;
+    if(Math.abs(dx)>60){e.preventDefault();fc.i=(fc.i+(dx<0?1:-1)+fc.deck.length)%fc.deck.length;renderCards(false)}});
+  $v.appendChild(f);
+  const ctl=document.createElement("div"); ctl.className="row";
+  ctl.innerHTML=`<button class="btn ghost" id="prev" aria-label="Previous">←</button>
+    <span class="muted">${fc.i+1} / ${fc.deck.length}</span>
+    <button class="btn ghost" id="shuf">🔀 Shuffle</button><span class="spacer"></span>
+    <button class="btn bad" id="no">Still learning</button>
+    <button class="btn good" id="yes">Got it ✓</button>`;
+  $v.appendChild(ctl);
+  const next=()=>{fc.i=(fc.i+1)%fc.deck.length;renderCards(false)};
+  ctl.querySelector("#prev").onclick=()=>{fc.i=(fc.i-1+fc.deck.length)%fc.deck.length;renderCards(false)};
+  ctl.querySelector("#shuf").onclick=()=>{fc.deck=shuffle(fc.deck);fc.i=0;renderCards(false)};
+  ctl.querySelector("#yes").onclick=()=>{S.known[ci]=1;save();
+    if(fc.onlyLearning){fc.deck.splice(fc.i,1);if(fc.i>=fc.deck.length)fc.i=0;renderCards(false)}else next()};
+  ctl.querySelector("#no").onclick=()=>{delete S.known[ci];save();next()};
+  if(matchMedia("(hover:hover)").matches){
+    const p=document.createElement("p"); p.className="muted"; p.style.fontSize=".85rem";
+    p.textContent="Keyboard: Space flips, ← → move, Y = got it, N = still learning";
+    $v.appendChild(p);
+  }
+}
+
+/* ---------------- QUIZ ---------------- */
+let qz=null;
+function renderQuizStart(){
+  qz=null;
+  $v.innerHTML="";
+  $v.appendChild(chips(renderQuizStart));
+  const n=byTopic(QUIZ).length;
+  const d=document.createElement("div"); d.className="card";
+  d.innerHTML=`<h2>Quiz yourself</h2><p class="muted">${n} questions available for ${S.topic==="all"?"all topics":TOPICS[S.topic].name}. Questions and answers are shuffled every time.</p>
+    <div class="row">${[10,20].filter(x=>x<n).map(x=>`<button class="btn" data-n="${x}">${x} questions</button>`).join("")}
+    <button class="btn" data-n="${n}">All ${n}</button></div>`;
+  d.querySelectorAll("[data-n]").forEach(b=>b.onclick=()=>startQuiz(shuffle(byTopic(QUIZ)).slice(0,+b.dataset.n)));
+  $v.appendChild(d);
+}
+function startQuiz(qs){
+  qz={qs:qs.map(q=>({q,opts:shuffle([q[2],...q[3]])})),i:0,score:0,wrong:[]};
+  renderQ();
+}
+function renderQ(){
+  const {qs,i}=qz, it=qs[i], q=it.q;
+  $v.innerHTML="";
+  const d=document.createElement("div"); d.className="card"; d.style.borderTop=`6px solid ${col(q[0])}`;
+  d.innerHTML=`<div class="row"><span class="tag" style="--c:${col(q[0])}">${TOPICS[q[0]].name}</span><span class="spacer"></span>
+    <span class="muted">Question ${i+1} / ${qs.length} · Score ${qz.score}</span></div>
+    <div class="bar"><i style="width:${i/qs.length*100}%"></i></div>
+    <div class="qtext">${q[1]}</div>
+    <div class="opts">${it.opts.map((o,k)=>`<button class="opt" data-k="${k}"><b>${"ABCD"[k]}.</b> ${esc(o)}</button>`).join("")}</div>
+    <div id="fb"></div>`;
+  $v.appendChild(d);
+  const btns=d.querySelectorAll(".opt");
+  const answer=k=>{
+    if(d.dataset.done) return; d.dataset.done=1;
+    const ok=it.opts[k]===q[2];
+    btns.forEach((b,j)=>{b.disabled=true; if(it.opts[j]===q[2])b.classList.add("right"); else if(j===k)b.classList.add("wrong")});
+    if(ok) qz.score++; else qz.wrong.push(q);
+    const fb=d.querySelector("#fb");
+    fb.innerHTML=`<div class="explain ${ok?"right":"wrong"}"><b>${ok?"Correct! 🎉":"Not quite."}</b> ${ok?"":"Answer: <b>"+esc(q[2])+"</b>. "}${q[4]}</div>
+      <button class="btn" id="nx">${i+1<qs.length?"Next →":"See results"}</button>`;
+    fb.querySelector("#nx").onclick=()=>{qz.i++; qz.i<qs.length?renderQ():renderResult()};
+    fb.querySelector("#nx").focus();
+  };
+  btns.forEach(b=>b.onclick=()=>answer(+b.dataset.k));
+  qz.answer=answer;
+}
+function renderResult(){
+  const pct=Math.round(qz.score/qz.qs.length*100);
+  if(qz.qs.length>=10 && (S.quizBest==null||pct>S.quizBest)){S.quizBest=pct;save()}
+  const msg=pct===100?"Perfect! You're ready. 🌟":pct>=80?"Great job! Almost there 💪":pct>=50?"Good start, keep going 📚":"Read the notes and try again, you've got this ❤";
+  $v.innerHTML="";
+  const d=document.createElement("div"); d.className="card";
+  d.innerHTML=`<div style="text-align:center"><div class="big">${pct}%</div><h2>${msg}</h2>
+    <p class="muted">${qz.score} of ${qz.qs.length} correct</p>
+    <div class="row" style="justify-content:center">
+      ${qz.wrong.length?`<button class="btn bad" id="retry">Retry my ${qz.wrong.length} mistake${qz.wrong.length>1?"s":""}</button>`:""}
+      <button class="btn" id="again">New quiz</button></div></div>
+    ${qz.wrong.length?`<h3 style="margin-top:20px">Review what you missed</h3><ol class="review">${qz.wrong.map(q=>`<li>${q[1]}<br><b style="color:var(--good)">✓ ${esc(q[2])}</b><br><span class="muted">${q[4]}</span></li>`).join("")}</ol>`:""}`;
+  $v.appendChild(d);
+  const w=qz.wrong.slice();
+  d.querySelector("#again").onclick=renderQuizStart;
+  const r=d.querySelector("#retry"); if(r) r.onclick=()=>startQuiz(shuffle(w));
+}
+
+/* ---------------- ORDER ---------------- */
+let od=null;
+function renderOrderPick(){
+  od=null;
+  $v.innerHTML=`<div class="card"><h2>Put the steps in order</h2><p class="muted">Tap the pieces in the right order. Tap a placed piece to send it back.</p>
+    <div class="pick">${ORDERS.map(o=>`<button data-id="${o.id}" style="border-left:6px solid ${col(o.topic)}">${o.title}<small>${o.items.length} steps ${S.orderDone[o.id]?'<span class="ok">· ✓ solved</span>':""}</small></button>`).join("")}</div></div>`;
+  $v.querySelectorAll("[data-id]").forEach(b=>b.onclick=()=>{const o=ORDERS.find(x=>x.id===b.dataset.id);od={o,pool:shuffle(o.items),placed:[],checked:false,tries:0};renderOrder()});
+}
+function renderOrder(){
+  const {o}=od;
+  $v.innerHTML="";
+  const d=document.createElement("div"); d.className="card"; d.style.borderTop=`6px solid ${col(o.topic)}`;
+  d.innerHTML=`<div class="row"><button class="btn ghost" id="back">← Back</button><h2>${o.title}</h2></div>
+    <div class="slots">${o.items.map((_,k)=>{const p=od.placed[k];
+      const cls=p==null?"":"filled"+(od.checked?(p===o.items[k]?" right":" wrong"):"");
+      return `<button class="slot ${cls}" data-k="${k}"><span class="n">${k+1}</span><span>${p==null?'<span class="muted">…</span>':esc(p)}</span></button>`}).join("")}</div>
+    <div class="pool">${od.pool.map((p,k)=>`<button class="piece" data-p="${k}">${esc(p)}</button>`).join("")}</div>
+    <div id="res"></div>
+    <div class="row"><button class="btn ghost" id="reset">Start over</button><span class="spacer"></span>
+      <button class="btn" id="check" ${od.placed.length<o.items.length||od.placed.includes(undefined)?"disabled":""}>Check</button></div>`;
+  $v.appendChild(d);
+  d.querySelector("#back").onclick=renderOrderPick;
+  d.querySelector("#reset").onclick=()=>{od.pool=shuffle(o.items);od.placed=[];od.checked=false;renderOrder()};
+  d.querySelectorAll(".piece").forEach(b=>b.onclick=()=>{
+    const item=od.pool.splice(+b.dataset.p,1)[0];
+    let k=od.placed.findIndex(x=>x==null); if(k<0) k=od.placed.length;
+    od.placed[k]=item; od.checked=false; renderOrder();
+  });
+  d.querySelectorAll(".slot").forEach(b=>b.onclick=()=>{
+    const k=+b.dataset.k, p=od.placed[k]; if(p==null) return;
+    od.placed[k]=undefined; od.pool.push(p); od.checked=false; renderOrder();
+  });
+  d.querySelector("#check").onclick=()=>{
+    od.checked=true; od.tries++;
+    const right=o.items.filter((x,k)=>od.placed[k]===x).length;
+    if(right===o.items.length){S.orderDone[o.id]=1;save()}
+    renderOrder();
+    ($v.querySelector("#res").innerHTML=right===o.items.length
+      ?`<div class="explain right"><b>Perfect order! 🎉</b> ${od.tries===1?"First try!":"Solved in "+od.tries+" tries."}</div>`
+      :`<div class="explain wrong"><b>${right} of ${o.items.length} in the right place.</b> Tap the red ones to move them back and try again.</div>`);
+  };
+}
+
+/* ---------------- MATCH ---------------- */
+let mt=null;
+function renderMatchPick(){
+  mt=null;
+  $v.innerHTML=`<div class="card"><h2>Match the pairs</h2><p class="muted">Tap a term, then tap its description.</p>
+    <div class="pick">${MATCHES.map(m=>`<button data-id="${m.id}" style="border-left:6px solid ${col(m.topic)}">${m.title}<small>${m.pairs.length} pairs ${S.matchBest[m.id]!=null?`<span class="ok">· best: ${S.matchBest[m.id]} mistake${S.matchBest[m.id]===1?"":"s"}</span>`:""}</small></button>`).join("")}</div></div>`;
+  $v.querySelectorAll("[data-id]").forEach(b=>b.onclick=()=>startMatch(MATCHES.find(x=>x.id===b.dataset.id)));
+}
+function startMatch(m){
+  mt={m,L:shuffle(m.pairs.map((p,i)=>i)),R:shuffle(m.pairs.map((p,i)=>i)),done:{},sel:null,miss:0};
+  renderMatch();
+}
+function renderMatch(){
+  const {m}=mt, n=Object.keys(mt.done).length;
+  $v.innerHTML="";
+  const d=document.createElement("div"); d.className="card"; d.style.borderTop=`6px solid ${col(m.topic)}`;
+  d.innerHTML=`<div class="row"><button class="btn ghost" id="back">← Back</button><h2>${m.title}</h2><span class="spacer"></span>
+    <span class="muted">${n}/${m.pairs.length} matched · ${mt.miss} mistake${mt.miss===1?"":"s"}</span></div>
+    ${n===m.pairs.length?`<div class="explain right" style="margin-top:14px"><b>All matched! 🎉</b> ${mt.miss===0?"No mistakes, amazing!":"Try again for zero mistakes."}
+      <div class="row" style="margin-top:8px"><button class="btn" id="again">Play again</button></div></div>`:""}
+    <div class="match"><div class="mcol">${mt.L.map(i=>`<button class="mitem term ${mt.done[i]?"done":""} ${mt.sel===i?"sel":""}" data-l="${i}" ${mt.done[i]?"disabled":""}>${esc(m.pairs[i][0])}</button>`).join("")}</div>
+    <div class="mcol">${mt.R.map(i=>`<button class="mitem ${mt.done[i]?"done":""}" data-r="${i}" ${mt.done[i]?"disabled":""}>${esc(m.pairs[i][1])}</button>`).join("")}</div></div>`;
+  $v.appendChild(d);
+  d.querySelector("#back").onclick=renderMatchPick;
+  const ag=d.querySelector("#again"); if(ag) ag.onclick=()=>startMatch(m);
+  d.querySelectorAll("[data-l]").forEach(b=>b.onclick=()=>{mt.sel=+b.dataset.l;renderMatch()});
+  d.querySelectorAll("[data-r]").forEach(b=>b.onclick=()=>{
+    if(mt.sel==null){b.classList.remove("shake");void b.offsetWidth;b.classList.add("shake");return}
+    const r=+b.dataset.r;
+    if(r===mt.sel){mt.done[r]=1;mt.sel=null;
+      if(Object.keys(mt.done).length===m.pairs.length&&(S.matchBest[m.id]==null||mt.miss<S.matchBest[m.id])){S.matchBest[m.id]=mt.miss;save()}
+      renderMatch();}
+    else{mt.miss++;b.classList.remove("shake");void b.offsetWidth;b.classList.add("shake");
+      d.querySelector(".muted").textContent=`${n}/${m.pairs.length} matched · ${mt.miss} mistake${mt.miss===1?"":"s"}`;}
+  });
+}
+
+/* ---------------- ROUTER ---------------- */
+const VIEWS={notes:renderNotes,cards:()=>renderCards(),quiz:renderQuizStart,order:renderOrderPick,match:renderMatchPick};
+function go(v){
+  S.tab=v; save();
+  document.querySelectorAll(".tab").forEach(t=>t.setAttribute("aria-selected",t.dataset.view===v));
+  VIEWS[v](); window.scrollTo({top:0});
+}
+document.querySelectorAll(".tab").forEach(t=>t.onclick=()=>go(t.dataset.view));
+document.addEventListener("keydown",e=>{
+  if(e.target.tagName==="INPUT") return;
+  if(S.tab==="cards"&&fc.deck.length){
+    const k=e.key.toLowerCase(), f=$v.querySelector(".flash");
+    if(k===" "){e.preventDefault();f&&f.classList.toggle("flipped")}
+    else if(k==="arrowright"){fc.i=(fc.i+1)%fc.deck.length;renderCards(false)}
+    else if(k==="arrowleft"){fc.i=(fc.i-1+fc.deck.length)%fc.deck.length;renderCards(false)}
+    else if(k==="y") $v.querySelector("#yes")?.click();
+    else if(k==="n") $v.querySelector("#no")?.click();
+  } else if(S.tab==="quiz"&&qz&&qz.answer&&"1234abcd".includes(e.key.toLowerCase())&&e.key.length===1){
+    const k="1234".includes(e.key)?+e.key-1:"abcd".indexOf(e.key.toLowerCase());
+    if(k<qz.qs[qz.i].opts.length) qz.answer(k);
+  }
+});
+updateStats();
+go(VIEWS[S.tab]?S.tab:"notes");
+</script>
+</body>
+</html>
